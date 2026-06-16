@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng giá dịch vụ giặt hấp – Heramo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #fff;
+      -webkit-font-smoothing: antialiased;
+      color: #111827;
+    }
+    .chon-btn:hover { background: #E6A800 !important; }
+    .chevron-wrap:hover { background: #F3F4F6 !important; }
+    .card-header:hover { background: #FAFAFA; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+
+
+
+const { useState, useEffect } = React;
+
+/* ─── Responsive hook ─────────────────────────────────────────────── */
+const useWindowWidth = () => {
+  const [w, setW] = React.useState(() => window.innerWidth);
+  React.useEffect(() => {
+    const fn = () => setW(window.innerWidth);
+    window.addEventListener('resize', fn);
+    return () => window.removeEventListener('resize', fn);
+  }, []);
+  return w;
+};
+
+/* ─── Tokens ──────────────────────────────────────────────────────── */
+const AM  = '#FFBB00';   // Heramo main yellow
+const AMd = '#E6A800';   // yellow hover
+const BD  = '#E5E7EB';   // border
+const TX  = '#000000';   // brand black
+const NAV = '#00003B';   // brand navy
+const GR  = '#6B7280';   // gray
+const ICB = '#FEFACD';   // brand cream (icon bg)
+
+/* ─── Crown SVG ───────────────────────────────────────────────────── */
+const Crown = ({ size = 14 }) => (
+  <svg
+    width={size} height={Math.round(size * 0.85)}
+    viewBox="0 0 18 15" fill={AM}
+    style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
+  >
+    <path d="M1.5 13.5h15M2 13.5V7.5L5.5 11 9 1.5 12.5 11 16 7.5v6H2Z" />
+    <circle cx="2"  cy="7.5" r="1.2" />
+    <circle cx="9"  cy="1.5" r="1.2" />
+    <circle cx="16" cy="7.5" r="1.2" />
+  </svg>
+);
+
+/* ─── Heramo Logo ─────────────────────────────────────────────────── */
+const Logo = () => (
+  <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:9 }}>
+    <div style={{
+      width: 30, height: 30, borderRadius: 6, background: AM,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+    }}>
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
+        <path d="M3 2v13M14 2v13M3 8.5h11" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"/>
+      </svg>
+    </div>
+    <span style={{ fontWeight:700, fontSize:12.5, letterSpacing:'0.22em', color:'#00003B' }}>HERAMO</span>
+  </div>
+);
+
+/* ─── Clothing SVG Icons ──────────────────────────────────────────── */
+const ICO = {
+  /* Men's suit jacket */
+  vm: (
+    <svg viewBox="0 0 22 26" fill="none">
+      <path d="M1 26V9C1 5 4 1.5 11 1.5C18 1.5 21 5 21 9V26Z" fill="#3B2A1A"/>
+      <polygon points="7,2 11,11 15,2" fill="#F0E8D0"/>
+      <path d="M7 2L2.5 7.5" stroke="#5C3D28" strokeWidth="0.9" strokeLinecap="round"/>
+      <path d="M15 2L19.5 7.5" stroke="#5C3D28" strokeWidth="0.9" strokeLinecap="round"/>
+      <circle cx="11" cy="15.5" r="0.9" fill="#F0E8D0"/>
+      <circle cx="11" cy="19.5" r="0.9" fill="#F0E8D0"/>
+      <circle cx="11" cy="23"   r="0.9" fill="#F0E8D0"/>
+    </svg>
+  ),
+  /* Women's blazer */
+  vf: (
+    <svg viewBox="0 0 22 26" fill="none">
+      <path d="M2 26V10C2 6 5 2.5 11 2.5C17 2.5 20 6 20 10V26Z" fill="#3B2A1A"/>
+      <polygon points="7,3 11,11.5 15,3" fill="#F0E8D0"/>
+      <path d="M7 3L2.5 8"   stroke="#5C3D28" strokeWidth="0.9" strokeLinecap="round"/>
+      <path d="M15 3L19.5 8" stroke="#5C3D28" strokeWidth="0.9" strokeLinecap="round"/>
+      <path d="M2 17.5Q11 21 20 17.5" fill="none" stroke="#5C3D28" strokeWidth="0.7"/>
+      <circle cx="11" cy="15" r="0.9" fill="#F0E8D0"/>
+      <circle cx="11" cy="22" r="0.9" fill="#F0E8D0"/>
+    </svg>
+  ),
+  /* Áo dài truyền thống */
+  ad: (
+    <svg viewBox="0 0 20 36" fill="none">
+      <rect x="7" y="0.5" width="6" height="4" rx="1.8" fill="#3B2A1A"/>
+      <path d="M7 4.5L5.5 11H14.5L13 4.5H7Z" fill="#3B2A1A"/>
+      <path d="M5.5 11L4.5 36" stroke="#3B2A1A" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M14.5 11L15.5 36" stroke="#3B2A1A" strokeWidth="4" strokeLinecap="round"/>
+      <line x1="10" y1="4.5" x2="10" y2="36" stroke="#F0E8D0" strokeWidth="0.75" strokeDasharray="2,2"/>
+      <path d="M4.5 29.5L3 36M15.5 29.5L17 36" stroke="#3B2A1A" strokeWidth="2.5" strokeLinecap="round"/>
+    </svg>
+  ),
+  /* Short wedding dress */
+  ds: (
+    <svg viewBox="0 0 28 30" fill="none">
+      <path d="M10 0L10 6M18 0L18 6" stroke="#3B2A1A" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M8 6Q14 4 20 6L20 14Q14 16 8 14Z" fill="#3B2A1A"/>
+      <path d="M8 14L2 30H26L20 14H8Z" fill="#3B2A1A"/>
+      <path d="M14 15.5L14 28" stroke="#F0E8D0" strokeWidth="0.85" strokeDasharray="2,2"/>
+      <path d="M8 20L5 30M20 20L23 30" stroke="#F0E8D0" strokeWidth="0.65" strokeDasharray="2,2"/>
+    </svg>
+  ),
+  /* Long wedding dress */
+  dl: (
+    <svg viewBox="0 0 28 40" fill="none">
+      <path d="M10 0L10 6M18 0L18 6" stroke="#3B2A1A" strokeWidth="2" strokeLinecap="round"/>
+      <path d="M8 6Q14 4 20 6L20 15Q14 17 8 15Z" fill="#3B2A1A"/>
+      <path d="M8 15L2 40H26L20 15H8Z" fill="#3B2A1A"/>
+      <path d="M14 17L14 38" stroke="#F0E8D0" strokeWidth="0.85" strokeDasharray="2,2"/>
+      <path d="M8 24L3 40M20 24L25 40" stroke="#F0E8D0" strokeWidth="0.65" strokeDasharray="2,2"/>
+    </svg>
+  ),
+  /* Coat / áo khoác */
+  co: (
+    <svg viewBox="0 0 24 30" fill="none">
+      <path d="M1 30V10C1 6 4.5 2.5 12 2.5C19.5 2.5 23 6 23 10V30Z" fill="#3B2A1A"/>
+      <polygon points="7.5,3 12,12 16.5,3" fill="#F0E8D0"/>
+      <path d="M7.5 3L2 8M16.5 3L22 8" stroke="#5C3D28" strokeWidth="0.9" strokeLinecap="round"/>
+      <path d="M1 11L-1 14.5M23 11L25 14.5" stroke="#3B2A1A" strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="12" cy="18" r="0.9" fill="#F0E8D0"/>
+      <circle cx="12" cy="22.5" r="0.9" fill="#F0E8D0"/>
+      <circle cx="12" cy="27" r="0.9" fill="#F0E8D0"/>
+    </svg>
+  ),
+  /* Sweater / áo len */
+  sw: (
+    <svg viewBox="0 0 26 24" fill="none">
+      <path d="M10 2.5C10 2.5 8.5 6 8.5 8C6.5 8 4 7 2 9L2 24H24V9C22 7 19.5 8 17.5 8C17.5 6 16 2.5 16 2.5L13 4L10 2.5Z" fill="#3B2A1A"/>
+      <path d="M10 2.5C11 5 11 7 8.5 8" fill="none" stroke="#5C3D28" strokeWidth="0.85"/>
+      <path d="M16 2.5C15 5 15 7 17.5 8" fill="none" stroke="#5C3D28" strokeWidth="0.85"/>
+      <path d="M2 20H24M2 22.5H24" stroke="#5C3D28" strokeWidth="1.2" opacity="0.45"/>
+      <path d="M8.5 11V20M13 9.5V20M17.5 11V20" stroke="#F0E8D0" strokeWidth="0.75" strokeDasharray="1.5,2"/>
+    </svg>
+  ),
+  /* Shirt / áo sơ mi */
+  sh: (
+    <svg viewBox="0 0 24 26" fill="none">
+      <path d="M2 26V11L6.5 5.5L10 9H14L17.5 5.5L22 11V26Z" fill="#3B2A1A"/>
+      <path d="M10 3L10 9L12 11.5L14 9L14 3C13 3.7 11 3.7 10 3Z" fill="#4A3520"/>
+      <line x1="12" y1="11.5" x2="12" y2="26" stroke="#F0E8D0" strokeWidth="0.85"/>
+      <circle cx="12" cy="14.5" r="0.8" fill="#F0E8D0"/>
+      <circle cx="12" cy="18.5" r="0.8" fill="#F0E8D0"/>
+      <circle cx="12" cy="22.5" r="0.8" fill="#F0E8D0"/>
+    </svg>
+  ),
+  /* Trousers / quần tây */
+  pt: (
+    <svg viewBox="0 0 24 30" fill="none">
+      <rect x="1" y="0" width="22" height="6" rx="1.5" fill="#3B2A1A"/>
+      <path d="M1 6L1 30H11L12 6H1Z" fill="#3B2A1A"/>
+      <path d="M23 6L23 30H13L12 6H23Z" fill="#3B2A1A"/>
+      <line x1="6"  y1="6" x2="6"  y2="30" stroke="#F0E8D0" strokeWidth="0.75"/>
+      <line x1="18" y1="6" x2="18" y2="30" stroke="#F0E8D0" strokeWidth="0.75"/>
+      <line x1="1"  y1="3" x2="23" y2="3" stroke="#5C3D28" strokeWidth="0.7" strokeDasharray="2,2"/>
+    </svg>
+  ),
+  /* Skirt / chân váy */
+  sk: (
+    <svg viewBox="0 0 24 28" fill="none">
+      <rect x="3" y="0" width="18" height="6" rx="1.5" fill="#3B2A1A"/>
+      <path d="M3 6L0.5 28H23.5L21 6Z" fill="#3B2A1A"/>
+      <line x1="12" y1="7" x2="12" y2="26" stroke="#F0E8D0" strokeWidth="0.85" strokeDasharray="2,2"/>
+      <path d="M3 6L1.5 28M21 6L22.5 28" stroke="#5C3D28" strokeWidth="0.75"/>
+    </svg>
+  ),
+  /* Puffer / áo phao */
+  pf: (
+    <svg viewBox="0 0 26 30" fill="none">
+      <path d="M3.5 30V11C3.5 7 6.5 3.5 13 3.5C19.5 3.5 22.5 7 22.5 11V30Z" fill="#3B2A1A"/>
+      <path d="M10 3.5Q13 2 16 3.5" fill="none" stroke="#5C3D28" strokeWidth="1.5" strokeLinecap="round"/>
+      <line x1="13" y1="3.5" x2="13" y2="30" stroke="#5C3D28" strokeWidth="1.1"/>
+      <path d="M3.5 10H22.5M3.5 15H22.5M3.5 20H22.5M3.5 25H22.5" stroke="#5C3D28" strokeWidth="1" opacity="0.38"/>
+      <path d="M3.5 11.5L1 15L3.5 18.5M22.5 11.5L25 15L22.5 18.5" fill="none" stroke="#5C3D28" strokeWidth="1.4" strokeLinecap="round"/>
+    </svg>
+  ),
+  /* Ghi lê / waistcoat */
+  gl: (
+    <svg viewBox="0 0 20 26" fill="none">
+      <path d="M4 26V8C4 5 6 2 10 2C14 2 16 5 16 8V26Z" fill="#3B2A1A"/>
+      <polygon points="7,2 10,10 13,2" fill="#F0E8D0"/>
+      <circle cx="10" cy="15" r="0.9" fill="#F0E8D0"/>
+      <circle cx="10" cy="19" r="0.9" fill="#F0E8D0"/>
+      <circle cx="10" cy="23" r="0.9" fill="#F0E8D0"/>
+    </svg>
+  ),
+  /* Quần ngắn / shorts */
+  qs: (
+    <svg viewBox="0 0 24 18" fill="none">
+      <rect x="1" y="0" width="22" height="5" rx="1.5" fill="#3B2A1A"/>
+      <path d="M1 5L1 18H11L12 5H1Z" fill="#3B2A1A"/>
+      <path d="M23 5L23 18H13L12 5H23Z" fill="#3B2A1A"/>
+      <line x1="6" y1="5" x2="6" y2="18" stroke="#F0E8D0" strokeWidth="0.75"/>
+      <line x1="18" y1="5" x2="18" y2="18" stroke="#F0E8D0" strokeWidth="0.75"/>
+    </svg>
+  ),
+  /* Chăn / blanket */
+  bl: (
+    <svg viewBox="0 0 28 22" fill="none">
+      <rect x="1" y="2" width="26" height="18" rx="2.5" fill="#3B2A1A"/>
+      <path d="M5 8Q8 6 11 8Q14 10 17 8Q20 6 23 8" stroke="#F0E8D0" strokeWidth="1" fill="none"/>
+      <path d="M5 13Q8 11 11 13Q14 15 17 13Q20 11 23 13" stroke="#F0E8D0" strokeWidth="1" fill="none"/>
+    </svg>
+  ),
+  /* Gấu bông / teddy bear */
+  tb: (
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="13" r="9" fill="#8B6914"/>
+      <circle cx="5.5" cy="6.5" r="3.5" fill="#8B6914"/>
+      <circle cx="18.5" cy="6.5" r="3.5" fill="#8B6914"/>
+      <circle cx="5.5" cy="6.5" r="2" fill="#A07820"/>
+      <circle cx="18.5" cy="6.5" r="2" fill="#A07820"/>
+      <ellipse cx="12" cy="15" rx="5" ry="3.5" fill="#A07820"/>
+      <circle cx="9.5" cy="11" r="1.3" fill="#3B2A1A"/>
+      <circle cx="14.5" cy="11" r="1.3" fill="#3B2A1A"/>
+      <path d="M10 15.5Q12 17 14 15.5" stroke="#3B2A1A" strokeWidth="0.9" fill="none" strokeLinecap="round"/>
+      <circle cx="12" cy="14.2" r="1" fill="#7B4F10"/>
+    </svg>
+  ),
+  /* Đồ bay / jumpsuit */
+  js: (
+    <svg viewBox="0 0 24 34" fill="none">
+      <rect x="8" y="0" width="8" height="5" rx="2" fill="#3B2A1A"/>
+      <path d="M6 5L4 12H20L18 5H6Z" fill="#3B2A1A"/>
+      <path d="M4 12L2 34H10L12 18L14 34H22L20 12H4Z" fill="#3B2A1A"/>
+      <path d="M4 12L0 17M20 12L24 17" stroke="#5C3D28" strokeWidth="2" strokeLinecap="round"/>
+      <line x1="12" y1="5" x2="12" y2="18" stroke="#F0E8D0" strokeWidth="0.8" strokeDasharray="1.5,1.5"/>
+    </svg>
+  ),
+  /* Đồ mô-tô / moto jacket */
+  mg: (
+    <svg viewBox="0 0 26 28" fill="none">
+      <path d="M2 28V10C2 6 5 3 13 3C21 3 24 6 24 10V28Z" fill="#2A2A2A"/>
+      <path d="M10 3L7 9L13 14L19 9L16 3" fill="#3A3A3A"/>
+      <path d="M7 9L2 11M19 9L24 11" stroke="#4A4A4A" strokeWidth="1.5"/>
+      <line x1="13" y1="14" x2="13" y2="28" stroke="#555555" strokeWidth="1"/>
+      <path d="M2 17Q13 20 24 17" fill="none" stroke="#555555" strokeWidth="0.8"/>
+    </svg>
+  ),
+  /* Kimono / Hanbok */
+  ki: (
+    <svg viewBox="0 0 28 32" fill="none">
+      <path d="M4 32V10C4 6 7 2 14 2C21 2 24 6 24 10V32Z" fill="#3B2A1A"/>
+      <path d="M14 2L10 10H18L14 2Z" fill="#F0E8D0"/>
+      <path d="M4 10L0 20M24 10L28 20" stroke="#3B2A1A" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M8 18H20" stroke="#CC4444" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M10 10L14 14L18 10" fill="none" stroke="#F0E8D0" strokeWidth="0.8"/>
+    </svg>
+  ),
+  /* Mũ nón / hat */
+  ha: (
+    <svg viewBox="0 0 26 18" fill="none">
+      <ellipse cx="13" cy="15" rx="12" ry="3" fill="#3B2A1A"/>
+      <path d="M5 15C5 15 5 7 13 7C21 7 21 15 21 15" fill="#3B2A1A"/>
+      <path d="M5 9C5 9 7 4 13 3C19 4 21 9 21 9" fill="#4A3520"/>
+    </svg>
+  ),
+  /* Nón bảo hiểm / helmet */
+  he: (
+    <svg viewBox="0 0 24 22" fill="none">
+      <path d="M3 14C3 8 7 3 12 3C17 3 21 8 21 14V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17V14Z" fill="#2A2A2A"/>
+      <path d="M5 10C5 7 8 5 12 5C16 5 19 7 19 10" fill="none" stroke="#444444" strokeWidth="1.2"/>
+      <path d="M6 13H18" stroke="#888888" strokeWidth="1.8" strokeLinecap="round"/>
+      <ellipse cx="12" cy="2" rx="4" ry="1.5" fill="#3A3A3A"/>
+    </svg>
+  ),
+  /* Cà vạt / tie */
+  ti: (
+    <svg viewBox="0 0 14 28" fill="none">
+      <polygon points="7,0 4,8 7,28 10,8" fill="#3B2A1A"/>
+      <polygon points="3,2 11,2 10,8 4,8" fill="#4A3520"/>
+      <line x1="4.5" y1="5" x2="9.5" y2="5" stroke="#F0E8D0" strokeWidth="0.6"/>
+    </svg>
+  ),
+  /* Găng tay / gloves */
+  gv: (
+    <svg viewBox="0 0 26 22" fill="none">
+      <path d="M3 22V10C3 8 5 6 8 6L10 2C10.5 1 11.5 1 12 2L12 8L13 2C13.5 1 14.5 1 15 2L15 8L16 3C16.5 2 17.5 2 18 3L18 8L19 5C19.5 4 20.5 4 21 5L21 13C21 17 18 22 14 22H3Z" fill="#3B2A1A"/>
+      <path d="M12 8V12M15 8V12M18 8V12" stroke="#5C3D28" strokeWidth="0.7"/>
+    </svg>
+  ),
+  /* Vớ / socks */
+  so: (
+    <svg viewBox="0 0 18 22" fill="none">
+      <rect x="5" y="0" width="8" height="12" rx="2" fill="#3B2A1A"/>
+      <path d="M5 10H13L15 16C16 19 14 22 10 22H7C4 22 2 19 3 16L5 10Z" fill="#3B2A1A"/>
+      <path d="M5 4H13M5 7H13" stroke="#F0E8D0" strokeWidth="1" opacity="0.5"/>
+    </svg>
+  ),
+  /* Khăn / scarf */
+  sc: (
+    <svg viewBox="0 0 22 24" fill="none">
+      <path d="M4 0C4 0 2 8 6 12C10 16 8 24 8 24" stroke="#3B2A1A" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M14 0C14 0 18 6 16 12C14 18 16 24 16 24" stroke="#4A3520" strokeWidth="4" strokeLinecap="round"/>
+    </svg>
+  ),
+  /* Dây nịt / belt */
+  be: (
+    <svg viewBox="0 0 28 10" fill="none">
+      <rect x="0" y="2" width="28" height="6" rx="2" fill="#3B2A1A"/>
+      <rect x="1" y="3" width="8" height="4" rx="1" fill="#5C3D28"/>
+      <circle cx="5" cy="5" r="1" fill="#8B6914"/>
+      <path d="M9 5H27" stroke="#5C3D28" strokeWidth="0.6" strokeDasharray="2,2"/>
+    </svg>
+  ),
+  /* Gối cổ / neck pillow */
+  np: (
+    <svg viewBox="0 0 24 18" fill="none">
+      <path d="M12 2C6 2 2 6 2 9C2 12 5 14 8 13.5L12 16L16 13.5C19 14 22 12 22 9C22 6 18 2 12 2Z" fill="#3B2A1A"/>
+      <path d="M9 9C9 7 10 6 12 6C14 6 15 7 15 9" fill="none" stroke="#5C3D28" strokeWidth="1"/>
+    </svg>
+  ),
+  /* Khẩu trang / mask */
+  ma: (
+    <svg viewBox="0 0 24 16" fill="none">
+      <path d="M3 4C3 4 2 8 2 10C2 13 6 15 12 15C18 15 22 13 22 10C22 8 21 4 21 4L12 2L3 4Z" fill="#3B2A1A"/>
+      <path d="M3 4C3 4 6 6 12 6C18 6 21 4 21 4" fill="none" stroke="#5C3D28" strokeWidth="0.8"/>
+      <path d="M2 10C2 10 6 12 12 12C18 12 22 10 22 10" fill="none" stroke="#5C3D28" strokeWidth="0.8"/>
+    </svg>
+  ),
+  /* Đồ lót / underwear */
+  un: (
+    <svg viewBox="0 0 22 16" fill="none">
+      <path d="M2 0H20L18 8C18 12 15 16 11 16C7 16 4 12 4 8L2 0Z" fill="#3B2A1A"/>
+      <path d="M4 8C6 6 8 6 11 8C14 6 16 6 18 8" fill="none" stroke="#5C3D28" strokeWidth="0.8"/>
+      <line x1="2" y1="3" x2="20" y2="3" stroke="#5C3D28" strokeWidth="0.7" strokeDasharray="2,2"/>
+    </svg>
+  ),
+  /* Xe nôi / stroller */
+  pr: (
+    <svg viewBox="0 0 28 26" fill="none">
+      <path d="M4 4H20L18 14H6L4 4Z" fill="#3B2A1A"/>
+      <path d="M4 4L2 1" stroke="#3B2A1A" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M6 14L5 18M18 14L19 18" stroke="#3B2A1A" strokeWidth="1.5" strokeLinecap="round"/>
+      <circle cx="8" cy="21" r="3" fill="none" stroke="#3B2A1A" strokeWidth="1.5"/>
+      <circle cx="18" cy="21" r="3" fill="none" stroke="#3B2A1A" strokeWidth="1.5"/>
+    </svg>
+  ),
+};
+
+const ICO_IMG = {
+  sh:  'project/uploads/shirt-icon.png',
+  sw:  'project/uploads/sweater-icon.png',
+  co:  'project/uploads/List item tiêu chuẩn, chuyên sâu (2).jpg',
+  col: 'project/uploads/jacket-long-icon.png',
+  vm:  'project/uploads/vest-icon.png',
+  gl:  'project/uploads/gile-icon.png',
+  vs:  'project/uploads/bovest-icon.png',
+  qs:  'project/uploads/shorts-icon.png',
+  pt:  'project/uploads/pants-icon.png',
+  sk:  'project/uploads/skirt-short-icon.png',
+  skl: 'project/uploads/skirt-long-icon.png',
+  ds:  'project/uploads/dress-short-icon.png',
+  dl:  'project/uploads/dress-long-icon.png',
+  ad:  'project/uploads/aodai-ta-icon.png',
+  adb: 'project/uploads/aodai-bo-icon.png',
+  dw:  'project/uploads/wedding-dress-icon.png',
+  bl:  'project/uploads/blanket-icon.png',
+  tb:  'project/uploads/bear-icon.png',
+  tbc: 'project/uploads/mascot-icon.png',
+  tbm: 'project/uploads/bear-large-icon.png',
+  tbl: 'project/uploads/bear-xl-icon.png',
+  mg:  'project/uploads/moto-suit-icon.png',
+  mtp: 'project/uploads/moto-pants-icon.png',
+  ki:  'project/uploads/kimono-icon.png',
+  ar:  'project/uploads/armor-icon.png',
+  hb:   'project/uploads/hanbok-icon.png',
+  js:   'project/uploads/jumpsuit-icon.png',
+  sc:   'project/uploads/veil-icon.png',
+  he:   'project/uploads/helmet-half-icon.png',
+  hef:  'project/uploads/helmet-full-icon.png',
+  scn:  'project/uploads/scarf-icon.png',
+  ti:   'project/uploads/tie-icon.png',
+  gv:   'project/uploads/glove-icon.png',
+  gvb:  'project/uploads/glove-boxing-icon.png',
+  ma:   'project/uploads/mask-icon.png',
+  so:   'project/uploads/socks-icon.png',
+  sck:  'project/uploads/handkerchief-icon.png',
+  be:   'project/uploads/belt-icon.png',
+  pr:   'project/uploads/stroller-icon.png',
+};
+
+const ClothingIcon = ({ type, size = 46 }) => (
+  <div style={{
+    width: size, height: size, borderRadius: '50%', background: '#fff',
+    border: '1.5px solid #FFBB00',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    overflow: 'hidden'
+  }}>
+    {ICO_IMG[type]
+      ? <img src={ICO_IMG[type]} alt={type} style={{ width: Math.round(size*0.78), height: Math.round(size*0.78), objectFit:'contain', display:'block' }} />
+      : <div style={{ width: Math.round(size*0.587), height: Math.round(size*0.587) }}>{ICO[type] || ICO.vm}</div>
+    }
+  </div>
+);
+
+/* ─── Data ────────────────────────────────────────────────────────── */
+const SERVICES = [
+  {
+    id: '01',
+    title: 'Giặt hấp áo sơ mi, áo khoác',
+    comboText: 'Gói dài hạn tiết kiệm 20%',
+    desc:  'Vệ sinh sơ mi, thun, sweater, hoodie, áo khoác. Áo chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card1.jpg',
+    rows: [
+      { t:'sh', n:'Sơ mi/ Áo thun',      s:'70.000đ',  m:'170.000đ' },
+      { t:'sw', n:'Áo sweater, hoodie',   s:'150.000đ', m:'250.000đ' },
+      { t:'co', n:'Áo khoác ngắn',        s:'150.000đ', m:'250.000đ' },
+      { t:'col', n:'Áo khoác dài',         s:'200.000đ', m:'300.000đ' },
+    ]
+  },
+  {
+    id: '02',
+    title: 'Giặt hấp áo vest, bộ vest',
+    comboText: 'Gói dài hạn tiết kiệm 10%',
+    desc:  'Vệ sinh ghi lê, áo vest, bộ vest. Đồ vest chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card2.jpg',
+
+    rows: [
+      { t:'gl', n:'Ghi lê',               s:'80.000đ',  m:'180.000đ' },
+      { t:'vm', n:'Áo vest',              s:'150.000đ', m:'260.000đ' },
+      { t:'vs', n:'Bộ vest',              s:'210.000đ', m:'310.000đ' },
+    ]
+  },
+  {
+    id: '03',
+    title: 'Giặt hấp quần, quần tây, chân váy',
+    comboText: null,
+    desc:  'Vệ sinh quần vải/ jean, quần tây, chân váy. Đồ chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card3.jpg',
+    rows: [
+      { t:'qs', n:'Quần ngắn',            s:'70.000đ',  m:'170.000đ' },
+      { t:'sk', n:'Chân váy ngắn',        s:'70.000đ',  m:'170.000đ' },
+      { t:'pt', n:'Quần tây/ quần jean',  s:'80.000đ',  m:'180.000đ' },
+      { t:'skl', n:'Chân váy dài',         s:'100.000đ', m:'200.000đ' },
+    ]
+  },
+  {
+    id: '04',
+    title: 'Giặt hấp đầm, váy cưới, áo dài',
+    comboText: null,
+    desc:  'Vệ sinh đầm váy, đầm thiết kế, đầm cưới, áo dài. Đồ chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card4.jpg',
+    rows: [
+      { t:'ds', n:'Đầm ngắn',             s:'150.000đ', m:'250.000đ' },
+      { t:'dl', n:'Đầm dài',              s:'220.000đ', m:'300.000đ' },
+      { t:'dw', n:'Đầm thiết kế/ Đầm cưới',  s:'300.000đ', m:'500.000đ' },
+      { t:'ad', n:'Tà áo dài',            s:'150.000đ', m:'250.000đ' },
+      { t:'adb', n:'Bộ áo dài',            s:'200.000đ', m:'300.000đ' },
+    ]
+  },
+  {
+    id: '05',
+    title: 'Giặt hấp chăn mền, thú nhồi bông, mascot',
+    comboText: null,
+    desc:  'Chăn mền, ga giường, gấu bông, mascot. Dung dịch an toàn sức khỏe gia đình, sạch sâu diệt khuẩn và hương thơm dễ chịu. Chất liệu đặc biệt hoặc đồ giá trị cao — gói Chuyên Sâu: kỹ thuật viên lành nghề, dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card5.jpg',
+    rows: [
+      { t:'bl',  n:'Đồ vải (kg)',                        s:'60.000đ',  m:'100.000đ' },
+      { t:'tb',  n:'Thú nhồi bông (kg)',                 s:'60.000đ',  m:'100.000đ' },
+      { t:'tbc', n:'Gấu bông cao cấp (theo con)',         s:'100.000đ', m:'-'        },
+      { t:'tbm', n:'Gấu bông/ Mascot 0.5–2M (con)',      s:'450.000đ', m:'-'        },
+      { t:'tbl', n:'Gấu bông/ Mascot trên 2M (con)',     s:'700.000đ', m:'-'        },
+    ]
+  },
+  {
+    id: '06',
+    title: 'Giặt hấp bộ đồ đặc biệt',
+    comboText: null,
+    desc:  'Vệ sinh đồ bay, jumpsuit, đồ mô-tô, hanbok. Đồ chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card6.jpg',
+    rows: [
+      { t:'js',  n:'Đồ bay/ Jumpsuit',     s:'160.000đ', m:'210.000đ' },
+      { t:'mg',  n:'Bộ đồ mô-tô (jacket & pants)', s:'500.000đ', m:'-'        },
+      { t:'mtp', n:'Quần mô-tô',           s:'150.000đ', m:'300.000đ' },
+      { t:'ki',  n:'Kimono/ Yukata/ Hanbok (2 phần)', s:'200.000đ', m:'400.000đ' },
+      { t:'ar',  n:'Bộ giáp bảo hộ',       s:'120.000đ', m:'-'        },
+      { t:'hb',  n:'Hanbok (3 phần)',       s:'270.000đ', m:'450.000đ' },
+    ]
+  },
+  {
+    id: '07',
+    title: 'Giặt hấp phụ kiện, đồ dùng đặc biệt',
+    comboText: null,
+    desc:  'Vệ sinh mũ nón, nón bảo hiểm, khăn choàng cổ, cà vạt, dây nịt,... Đồ chất liệu đặc biệt hoặc đồ hiệu, giá trị cao — chọn gói Chuyên Sâu có kỹ thuật viên lành nghề và dung dịch riêng cho từng chất liệu.',
+    img:   'project/uploads/card7.jpg',
+    rows: [
+      { t:'ha',  n:'Mũ/ nón',                  s:'60.000đ',  m:'150.000đ' },
+      { t:'sc',  n:'Khăn trùm',                s:'60.000đ',  m:'150.000đ' },
+      { t:'he',  n:'Nón bảo hiểm',             s:'100.000đ', m:'200.000đ' },
+      { t:'hef', n:'Nón bảo hiểm fullface',    s:'150.000đ', m:'300.000đ' },
+      { t:'scn', n:'Khăn quàng cổ',            s:'120.000đ', m:'220.000đ' },
+      { t:'ti',  n:'Cà vạt/ Nơ',               s:'45.000đ',  m:'140.000đ' },
+      { t:'gv',  n:'Găng tay',                 s:'120.000đ', m:'240.000đ' },
+      { t:'gvb', n:'Găng tay boxing',          s:'170.000đ', m:'-'        },
+      { t:'ma',  n:'Khẩu trang',               s:'15.000đ',  m:'-'        },
+      { t:'un',  n:'Đồ lót',                   s:'40.000đ',  m:'-'        },
+      { t:'so',  n:'Vớ',                       s:'15.000đ',  m:'30.000đ'  },
+      { t:'sck', n:'Khăn mùi xoa',             s:'45.000đ',  m:'90.000đ'  },
+      { t:'be',  n:'Dây nịt/ Thắt lưng',       s:'100.000đ', m:'150.000đ' },
+      { t:'np',  n:'Gối cổ',                   s:'50.000đ',  m:'-'        },
+      { t:'pr',  n:'Xe nôi/ Ghế an toàn trẻ em',     s:'400.000đ', m:'-'        },
+    ]
+  },
+];
+
+/* ─── Service Card ────────────────────────────────────────────────── */
+const ServiceCard = ({ s, open, onToggle, isMobile, isTablet }) => {
+  const imgW = isTablet ? 120 : 168;
+  const colW  = 'auto auto auto';
+  const colGap = isMobile ? 16 : 32;
+  const tPad  = isMobile ? '9px 16px' : '11px 26px';
+  const rPad  = isMobile ? '11px 16px' : '13px 26px';
+  const iconSz = isMobile ? 36 : 46;
+
+  return (
+  <div style={{ border:`1px solid ${BD}`, borderRadius:12, background:'#fff', overflow:'hidden' }}>
+
+    {/* ── Header row ──────────────────────────────────────────────── */}
+    <div
+      className="card-header"
+      onClick={onToggle}
+      style={{ display:'flex', flexDirection:'row', alignItems:'stretch', cursor:'pointer', minHeight: isMobile ? 90 : 118, transition:'background 0.15s' }}
+    >
+      {/* Photo */}
+      <div style={{ width: imgW, flexShrink:0, background:'#e8e0d5', overflow:'hidden' }}>
+        <img src={s.img} alt={s.title}
+          style={{ width:'100%', height:'100%', objectFit:'cover', display:'block', filter: s.filter || 'none' }}
+          onError={e => { e.currentTarget.style.display = 'none'; }}/>
+      </div>
+
+      {/* Content */}
+      <div style={{ flex:1, display:'flex', alignItems:'center', padding: isMobile ? '12px 14px' : '18px 22px 18px 24px', gap: isMobile ? 10 : 24, minWidth:0 }}>
+
+        {/* Title + description */}
+        <div style={{ flex:1, minWidth:0 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom: isMobile ? 4 : 8, flexWrap:'wrap' }}>
+            <span style={{
+              background: AM, color:'#00003B', fontWeight:800, fontSize: isMobile ? 10 : 12,
+              padding:'2px 7px', borderRadius:4, letterSpacing:'0.02em', flexShrink:0
+            }}>{s.id}</span>
+            <span style={{ fontWeight:700, fontSize: isMobile ? 14 : isTablet ? 15.5 : 17.5, color:'#00003B', lineHeight:1.25 }}>{s.title}</span>
+          </div>
+          <p style={{ fontSize: isMobile ? 12 : 13.5, color:GR, lineHeight:1.6, whiteSpace:'pre-line' }}>{s.desc}</p>
+          {(() => {
+            const bw = isMobile ? 175 : 195;
+            const bStyle = { display:'inline-flex', alignItems:'center', justifyContent:'center', gap:5, borderRadius:20, padding:'4px 8px', width:bw, flexShrink:0 };
+            return (
+            <div style={{ display:'flex', alignItems:'center', gap:6, marginTop: isMobile ? 8 : 10, flexWrap:'wrap' }}>
+              <div style={{ ...bStyle, background: NAV }}>
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none" style={{ flexShrink:0 }}>
+                  <circle cx="7" cy="7" r="6" stroke="#fff" strokeWidth="1.3"/>
+                  <path d="M7 4v3.5l2 1.5" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <span style={{ fontSize: isMobile ? 10.5 : 12, fontWeight:600, color:'#fff', lineHeight:1 }}>Thời gian xử lý: 3 ngày</span>
+              </div>
+              {s.comboText && <div style={{ ...bStyle, background:'#FFBB00' }}>
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="none" style={{ flexShrink:0 }}>
+                  <path d="M2 2h5.5l4.5 4.5-5.5 5.5L2 7.5V2Z" stroke="#00003B" strokeWidth="1.3" strokeLinejoin="round"/>
+                  <circle cx="5" cy="5" r="1" fill="#00003B"/>
+                </svg>
+                <span style={{ fontSize: isMobile ? 10.5 : 12, fontWeight:600, color:'#00003B', lineHeight:1 }}>{s.comboText}</span>
+              </div>}
+
+            </div>
+            );
+          })()}
+        </div>
+
+
+
+        {/* Chevron */}
+        <button
+          className="chevron-wrap"
+          onClick={e => { e.stopPropagation(); onToggle(); }}
+          style={{
+            width:36, height:36, borderRadius:'50%', border:`1px solid ${BD}`,
+            background:'#fff', display:'flex', alignItems:'center', justifyContent:'center',
+            cursor:'pointer', flexShrink:0, transition:'background 0.15s'
+          }}
+        >
+          <svg width="14" height="9" viewBox="0 0 14 9" fill="none">
+            {open
+              ? <path d="M1 8L7 2L13 8" stroke="#374151" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              : <path d="M1 1L7 7L13 1" stroke="#374151" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            }
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {/* ── Expanded table ──────────────────────────────────────────── */}
+    {open && (
+      <div style={{
+        borderTop:`1px solid ${BD}`,
+        overflowX: isMobile ? 'auto' : 'visible',
+        display:'grid',
+        gridTemplateColumns: colW,
+        justifyContent:'space-between',
+      }}>
+
+        {/* Table header cells */}
+        <span style={{ fontSize:11, fontWeight:700, color:'#9CA3AF', letterSpacing:'0.07em', textTransform:'uppercase', padding: tPad, display:'flex', alignItems:'start', maxWidth: isMobile ? 120 : 'none', textAlign: isMobile ? 'center' : 'left', justifyContent: isMobile ? 'center' : 'flex-start' }}>Hạng mục</span>
+        <div style={{ padding: tPad }}>
+          <div style={{ fontSize:11, fontWeight:700, color:'#9CA3AF', letterSpacing:'0.07em', textTransform:'uppercase', marginBottom: isMobile ? 0 : 3, whiteSpace:'nowrap' }}>Tiêu chuẩn</div>
+          <span style={{ fontSize: isMobile ? 9.5 : 10.5, color: GR }}>Dành cho chất liệu: cotton, vải thường</span>
+        </div>
+        <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-start', gap:3, padding: tPad, maxWidth: isMobile ? 160 : 320 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:5 }}>
+            <Crown size={12} />
+            <span style={{ fontSize:11, fontWeight:700, color:AM, letterSpacing:'0.07em', textTransform:'uppercase', whiteSpace:'nowrap' }}>Chuyên sâu</span>
+          </div>
+          <div style={{ display:'flex', alignItems:'center', gap:4 }}><span style={{ fontSize: isMobile ? 9.5 : 10.5, color: GR }}>Dành cho chất liệu: da thật, lụa, tơ tằm, nhung, lông thật, phao... và đồ hiệu/ có giá trị trên 10 triệu</span></div>
+        </div>
+        {/* header divider */}
+        <div style={{ gridColumn:'1 / -1', borderBottom:`1px solid ${BD}` }}></div>
+
+        {/* Item rows */}
+        {s.rows.map((r, i) => (
+          <React.Fragment key={i}>
+            <div style={{ display:'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'center' : 'center', gap: isMobile ? 4 : 14, padding: rPad, maxWidth: isMobile ? 120 : 'none', textAlign: isMobile ? 'center' : 'left' }}>
+              <ClothingIcon type={r.t} size={iconSz} />
+              <span style={{ fontSize: isMobile ? 13 : 15, fontWeight:500, color:'#111827' }}>{r.n}</span>
+            </div>
+            <span style={{ fontSize: isMobile ? 13 : 15, color:'#374151', display:'flex', alignItems:'center', padding: rPad }}>{r.s}</span>
+            <div style={{ display:'flex', alignItems:'center', gap:7, padding: rPad }}>
+              <Crown size={isMobile ? 11 : 14} />
+              <span style={{ fontSize: isMobile ? 13 : 15, fontWeight:600, color:AM }}>{r.m}</span>
+            </div>
+            {i < s.rows.length - 1 && <div style={{ gridColumn:'1 / -1', borderBottom:`1px solid ${BD}` }}></div>}
+          </React.Fragment>
+        ))}
+      </div>
+    )}
+  </div>
+  );
+};
+
+/* ─── App ─────────────────────────────────────────────────────────── */
+const App = () => {
+  const [openSet, setOpenSet] = useState(new Set([0]));
+  const w = useWindowWidth();
+  const isMobile = w < 640;
+  const isTablet = w < 900;
+  const toggle = i => setOpenSet(prev => {
+    const next = new Set(prev);
+    next.has(i) ? next.delete(i) : next.add(i);
+    return next;
+  });
+
+  return (
+    <div style={{ maxWidth:1040, margin:'0 auto', padding: isMobile ? '28px 16px 56px' : '60px 24px 84px', background:'#fff' }}>
+
+      {/* Header */}
+      <div style={{ textAlign:'center', marginBottom:46 }}>
+        <h1 style={{
+          fontWeight:900, fontSize: isMobile ? 26 : isTablet ? 32 : 40, color:'#00003B',
+          margin:'13px 0 16px', letterSpacing:'-0.015em', lineHeight:1.2
+        }}>
+          Bảng giá dịch vụ giặt hấp
+        </h1>
+
+      </div>
+
+      {/* Cards */}
+      <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
+        {SERVICES.map((s, i) => (
+          <ServiceCard
+            key={s.id}
+            s={s}
+            open={openSet.has(i)}
+            onToggle={() => toggle(i)}
+            isMobile={isMobile}
+            isTablet={isTablet}
+          />
+        ))}
+      </div>
+
+      {/* Express Section */}
+      <div style={{
+        width:'100%', background:'#FFBB00', borderRadius:16,
+        padding: isMobile ? '22px 20px' : '28px 32px',
+        marginTop:16,
+        display:'grid',
+        gridTemplateAreas: isMobile ? '"title" "timeline" "cta"' : '"title cta" "timeline timeline"',
+        gridTemplateColumns: isMobile ? '1fr' : '1fr auto',
+        alignItems:'center',
+        gap: isMobile ? 16 : '20px 16px'
+      }}>
+        {/* Title */}
+        <div style={{ gridArea:'title' }}>
+          <div style={{ fontFamily:'"Montserrat","Be Vietnam Pro",sans-serif', fontSize: isMobile ? 18 : 22, fontWeight:800, color:'#1A1410', letterSpacing:'0.08em', textTransform:'uppercase', textAlign: isMobile ? 'center' : 'left' }}>CẦN ĐỒ GẤP HƠN?</div>
+          <div style={{ fontSize: isMobile ? 12 : 12, fontWeight:500, color:'rgba(26,20,16,0.55)', marginTop:5, textAlign: isMobile ? 'center' : 'left' }}>Chọn gói xử lý phù hợp — đồ sạch đúng hẹn dù cần gấp đến đâu</div>
+        </div>
+
+        {/* CTA */}
+        <a href="https://heramo.com" target="_blank" style={{
+          gridArea:'cta',
+          display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8,
+          background:'#1A1410', color:'#FFBB00',
+          fontFamily:'"Montserrat","Be Vietnam Pro",sans-serif',
+          fontSize:12, fontWeight:800, letterSpacing:'0.12em',
+          textTransform:'uppercase', textDecoration:'none',
+          padding:'12px 24px', borderRadius:8, whiteSpace:'nowrap', flexShrink:0,
+          width: isMobile ? '100%' : 'auto'
+        }}>
+          <svg width="18" height="18" viewBox="-2 -2 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3,18 Q3,6 12,6 Q21,6 21,18"/>
+            <rect x="0" y="16" width="6" height="8" rx="3"/>
+            <rect x="18" y="16" width="6" height="8" rx="3"/>
+          </svg>
+          LIÊN HỆ TƯ VẤN
+        </a>
+
+        {/* Timeline */}
+        <div style={{ gridArea:'timeline', display:'flex', flexDirection: isMobile ? 'column' : 'row', alignItems:'center', gap:0 }}>
+          {[
+            { label:'XỬ LÝ SIÊU TỐC', num:'8H' },
+            { label:'XỬ LÝ NHANH',     num:'24H' },
+            { label:'XỬ LÝ ƯU TIÊN',   num:'48H' },
+          ].map((item, i) => (
+            <React.Fragment key={item.num}>
+              <div style={{ flex:1, width: isMobile ? '100%' : 'auto' }}>
+                <div style={{
+                  background:'#fff', borderRadius:10,
+                  padding: isMobile ? '12px 16px' : '14px 20px',
+                  display:'flex', alignItems:'center', justifyContent:'space-between', gap:12
+                }}>
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ fontSize:12, color:'#555', fontWeight:600, whiteSpace:'nowrap' }}>{item.label}</span>
+                  </div>
+                  <span style={{ fontFamily:'"Montserrat","Be Vietnam Pro",sans-serif', fontSize: isMobile ? 30 : 38, fontWeight:800, color:'#1A1410', lineHeight:1, flexShrink:0 }}>{item.num}</span>
+                </div>
+              </div>
+              {i < 2 && (
+                <svg style={{ flexShrink:0, margin: isMobile ? '4px auto' : '0 6px', transform: isMobile ? 'rotate(90deg)' : 'none' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(26,20,16,0.35)" strokeWidth="2.5" strokeLinecap="round">
+                  <polyline points="9,18 15,12 9,6"/>
+                </svg>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+
+
+
+</script>
+</body>
+</html>
